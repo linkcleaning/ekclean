@@ -408,7 +408,11 @@
           try {
             const url = new URL(EK_CONFIG.kakaoUrl);
             if (url.protocol !== 'https:' || !/(^|\.)kakao\.com$/.test(url.hostname)) throw new Error('Invalid channel URL');
-            window.open(url.href, '_blank', 'noopener,noreferrer');
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(display-mode: standalone)').matches;
+            if (isMobile) { window.location.href = url.href; return; }
+            const w = window.open(url.href, '_blank', 'noopener,noreferrer');
+            if (w === null && !document.hasFocus()) return;
+            setTimeout(() => { if (document.hasFocus()) window.location.href = url.href; }, 800);
             return;
           } catch (_error) { toast('카카오톡 채널 주소 설정을 확인해 주세요.'); }
         }
